@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnalizaTuError - Corrector de Español con IA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5e6e8 0%, #fef5e7 100%);
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 15px 0;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .nav-logo {
+            width: 35px;
+            height: 35px;
+            background: #c62828;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .nav-brand-text {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-menu a:hover {
+            color: #c62828;
+        }
+
+        .nav-cta {
+            background: #c62828;
+            color: white !important;
+            padding: 10px 25px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav-cta:hover {
+            background: #a31f1f;
+            transform: translateY(-2px);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #333;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: white;
+            border-radius: 20px;
+            padding: 60px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 40px;
+            margin-top: 40px;
+        }
+
+        .tagline {
+            display: inline-block;
+            background: #fff3cd;
+            color: #856404;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 48px;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .highlight {
+            color: #f39c12;
+        }
+
+        .description {
+            color: #666;
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            max-width: 600px;
+        }
+
+        /* Input Section */
+        .input-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .input-description {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .textarea-wrapper {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #f39c12;
+        }
+
+        .char-count {
+            text-align: right;
+            color: #999;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-analyze {
+            background: #c62828;
+            color: white;
+        }
+
+        .btn-analyze:hover:not(:disabled) {
+            background: #a31f1f;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(198, 40, 40, 0.3);
+        }
+
+        .btn-analyze:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .btn-example {
+            background: #fff;
+            color: #f39c12;
+            border: 2px solid #f39c12;
+        }
+
+        .btn-example:hover {
+            background: #fff9e6;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #c62828;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Results */
+        .results {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            display: none;
+            margin-bottom: 40px;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .results-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .check-icon {
+            width: 50px;
+            height: 50px;
+            background: #4caf50;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .original-text {
+            background: #ffebee;
+            border-left: 4px solid #c62828;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .original-label {
+            font-weight: 600;
+            color: #c62828;
+            margin-bottom: 10px;
+        }
+
+        .correction-section {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .correction-label {
+            font-weight: 600;
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        .error-highlight {
+            background: #ffcdd2;
+            padding: 2px 4px;
+            border-radius: 3px;
+            text-decoration: line-through;
+            font-weight: 600;
+        }
+
+        .correction-highlight {
+            background: #c8e6c9;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        .explanation-box {
+            background: #fff9e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .btn-new {
+            background: #fff;
+            color: #c62828;
+            border: 2px solid #c62828;
+        }
+
+        .btn-new:hover {
+            background: #ffebee;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .no-errors {
+            text-align: center;
+            padding: 40px;
+            color: #4caf50;
+        }
+
+        .no-errors-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 60px 0;
+        }
+
+        .features h2 {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .feature-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .feature-desc {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* About Section */
+        .about {
+            background: white;
+            border-radius: 20px;
+            padding: 60px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 40px;
+        }
+
+        .about h2 {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .about p {
+            color: #666;
+            line-height: 1.8;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        /* Contact Section */
+        .contact {
+            background: white;
+            border-radius: 20px;
+            padding: 60px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 40px;
+        }
+
+        .contact h2 {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .contact-item {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .contact-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+            color: #c62828;
+        }
+
+        .contact-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .contact-detail {
+            color: #666;
+        }
+
+        .contact-detail a {
+            color: #c62828;
+            text-decoration: none;
+        }
+
+        .contact-detail a:hover {
+            text-decoration: underline;
+        }
+
+        /* Footer */
+        .footer {
+            background: #333;
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: #f39c12;
+        }
+
+        .footer-text {
+            color: #999;
+            font-size: 14px;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 60px;
+                left: 0;
+                right: 0;
+                background: white;
+                flex-direction: column;
+                padding: 20px;
+                box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+            }
+
+            .nav-menu.active {
+                display: flex;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .hero, .about, .contact {
+                padding: 30px;
+            }
+
+            h1 {
+                font-size: 32px;
+            }
+
+            .input-section {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#home" class="nav-brand">
+                <div class="nav-logo">💬</div>
+                <span class="nav-brand-text">AnalizaTuError</span>
+            </a>
+            
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="#home">Inicio</a></li>
+                <li><a href="#analyzer">Analizador</a></li>
+                <li><a href="#features">Características</a></li>
+                <li><a href="#about">Acerca de</a></li>
+                <li><a href="#contact" class="nav-cta">Contacto</a></li>
+            </ul>
+
+            <button class="mobile-menu-btn" onclick="toggleMenu()">☰</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Hero Section -->
+        <section id="home" class="hero">
+            <div class="tagline">Aprende. Corrige. Mejora.</div>
+            <h1>Mejora tu español <span class="highlight">fácilmente</span></h1>
+            <p class="description">
+                Analiza tus frases en español con inteligencia artificial. Detecta errores gramaticales y aprende con explicaciones claras y detalladas. ¡100% gratis!
+            </p>
+        </section>
+
+        <!-- Analyzer Section -->
+        <section id="analyzer">
+            <div class="input-section" id="inputSection">
+                <h2>Escribe tu frase</h2>
+                <p class="input-description">Escribe la frase en español que deseas analizar.</p>
+                
+                <div class="textarea-wrapper">
+                    <textarea 
+                        id="inputText" 
+                        placeholder="Escribe tu frase aquí..."
+                        maxlength="500"
+                    ></textarea>
+                    <div class="char-count">
+                        <span id="charCount">0</span> / 500
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-example" onclick="loadExample(1)">
+                        💡 Ejemplo 1
+                    </button>
+                    <button class="btn-example" onclick="loadExample(2)">
+                        💡 Ejemplo 2
+                    </button>
+                    <button class="btn-analyze" id="analyzeBtn" onclick="analyzeText()">
+                        🔍 Analizar
+                    </button>
+                </div>
+            </div>
+
+            <div id="loadingSection" class="input-section hidden">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Analizando tu frase con IA...</p>
+                    <p style="color: #999; margin-top: 10px;">Esto puede tomar unos segundos</p>
+                </div>
+            </div>
+
+            <div id="resultsSection" class="results">
+                <div class="results-header">
+                    <div class="check-icon">✓</div>
+                    <h2 style="margin: 0;">Análisis completado</h2>
+                </div>
+                <p style="text-align: center; color: #666; margin-bottom: 30px;">Aquí tienes el análisis de tu frase.</p>
+
+                <div id="resultsContent"></div>
+
+                <div style="display: flex; justify-content: center; margin-top: 30px;">
+                    <button class="btn-new" onclick="resetForm()">
+                        ✏️ Nueva frase
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="features">
+            <h2>¿Por qué usar AnalizaTuError?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🤖</div>
+                    <div class="feature-title">Inteligencia Artificial</div>
+                    <div class="feature-desc">
+                        Utilizamos IA avanzada para detectar errores gramaticales con precisión y proporcionar correcciones exactas.
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <div class="feature-title">Explicaciones Claras</div>
+                    <div class="feature-desc">
+                        No solo corregimos errores, sino que explicamos por qué están mal para que aprendas y mejores.
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <div class="feature-title">Rápido y Fácil</div>
+                    <div class="feature-desc">
+                        Obtén resultados instantáneos. Simplemente escribe tu texto y haz clic en analizar.
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🆓</div>
+                    <div class="feature-title">Completamente Gratis</div>
+                    <div class="feature-desc">
+                        Sin costos ocultos, sin suscripciones. Mejora tu español sin gastar un centavo.
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <div class="feature-title">Múltiples Tipos de Errores</div>
+                    <div class="feature-desc">
+                        Detectamos conjugación verbal, concordancia, ortografía, tiempos verbales y más.
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🌐</div>
+                    <div class="feature-title">Acceso desde Cualquier Lugar</div>
+                    <div class="feature-desc">
+                        Usa nuestro corrector desde cualquier dispositivo: computadora, tablet o móvil.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="about">
+            <h2>Acerca de AnalizaTuError</h2>
+            <p>
+                AnalizaTuError es una herramienta educativa diseñada para ayudar a estudiantes, profesionales y cualquier persona que desee mejorar su dominio del español. 
+            </p>
+            <p>
+                Nuestra misión es hacer que el aprendizaje de la gramática española sea accesible, comprensible y efectivo para todos. Utilizamos tecnología de inteligencia artificial de última generación para proporcionar análisis precisos y explicaciones pedagógicas.
+            </p>
+            <p>
+                Ya sea que estés estudiando español como segunda lengua, preparándote para un examen, o simplemente quieras escribir con más confianza, AnalizaTuError está aquí para ayudarte en cada paso del camino.
+            </p>
+            <p>
+                <strong>¿Cómo funciona?</strong> Simplemente escribe tu frase, haz clic en "Analizar", y nuestra IA detectará errores gramaticales, te mostrará la corrección, y te explicará por qué estaba mal. ¡Es así de simple!
+            </p>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="contact">
+            <h2>Contáctanos</h2>
+            <p style="text-align: center; color: #666; margin-bottom: 40px;">
+                ¿Tienes preguntas, sugerencias o comentarios? ¡Nos encantaría saber de ti!
+            </p>
+            
+            <div class="contact-grid">
+                <div class="contact-item">
+                    <div class="contact-icon">📧</div>
+                    <div class="contact-title">Email</div>
+                    <div class="contact-detail">
+                        <a href="mailto:contacto@analizatuerror.com">contacto@analizatuerror.com</a>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="contact-icon">💬</div>
+                    <div class="contact-title">Redes Sociales</div>
+                    <div class="contact-detail">
+                        Síguenos en nuestras redes<br>
+                        <a href="#">Twitter</a> | <a href="#">Facebook</a> | <a href="#">Instagram</a>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="contact-icon">🌍</div>
+                    <div class="contact-title">Ubicación</div>
+                    <div class="contact-detail">
+                        Servicio disponible<br>en todo el mundo
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="#home">Inicio</a>
+                <a href="#analyzer">Analizador</a>
+                <a href="#features">Características</a>
+                <a href="#about">Acerca de</a>
+                <a href="#contact">Contacto</a>
+            </div>
+            <p class="footer-text">
+                © 2026 AnalizaTuError. Todos los derechos reservados. | Hecho con ❤️ para mejorar tu español
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        const API_URL = window.location.origin;
+        
+        const inputText = document.getElementById('inputText');
+        const charCount = document.getElementById('charCount');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const inputSection = document.getElementById('inputSection');
+        const loadingSection = document.getElementById('loadingSection');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsContent = document.getElementById('resultsContent');
+
+        // Mobile menu toggle
+        function toggleMenu() {
+            document.getElementById('navMenu').classList.toggle('active');
+        }
+
+        // Character counter
+        inputText.addEventListener('input', function() {
+            const count = this.value.length;
+            charCount.textContent = count;
+            analyzeBtn.disabled = count === 0;
+        });
+
+        function loadExample(num) {
+            const examples = {
+                1: "Yo no sabo nada sobre este tema.",
+                2: "Si yo tendría más tiempo, viajaría a España el año pasado."
+            };
+            inputText.value = examples[num];
+            charCount.textContent = inputText.value.length;
+            analyzeBtn.disabled = false;
+            inputText.focus();
+            
+            // Scroll to analyzer
+            document.getElementById('analyzer').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetForm() {
+            inputText.value = '';
+            charCount.textContent = '0';
+            analyzeBtn.disabled = true;
+            resultsSection.classList.remove('show');
+            inputSection.classList.remove('hidden');
+        }
+
+        async function analyzeText() {
+            const text = inputText.value.trim();
+
+            if (!text) return;
+
+            inputSection.classList.add('hidden');
+            loadingSection.classList.remove('hidden');
+            resultsSection.classList.remove('show');
+
+            try {
+                const response = await fetch(`${API_URL}/api/analyze`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ text })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `HTTP ${response.status}`);
+                }
+
+                const result = await response.json();
+                displayResults(result);
+
+            } catch (error) {
+                console.error('Error:', error);
+                loadingSection.classList.add('hidden');
+                inputSection.classList.remove('hidden');
+                alert('❌ Error al analizar la frase. Por favor, intenta de nuevo.');
+            }
+        }
+
+        function displayResults(result) {
+            loadingSection.classList.add('hidden');
+            resultsSection.classList.add('show');
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+
+            if (!result.hasErrors) {
+                resultsContent.innerHTML = `
+                    <div class="no-errors">
+                        <div class="no-errors-icon">🎉</div>
+                        <h3>${result.message || '¡Excelente! Tu frase es correcta.'}</h3>
+                        <p style="color: #666; margin-top: 15px;">No se detectaron errores gramaticales.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <div class="original-text">
+                    <div class="original-label">✗ Frase original</div>
+                    <div style="color: #333; font-size: 18px; line-height: 1.6;">${highlightErrors(result.originalText, result.errors)}</div>
+                </div>
+
+                <div class="correction-section">
+                    <div class="correction-label">✓ Corrección</div>
+                    <div style="color: #333; font-size: 18px; line-height: 1.6; margin-bottom: 15px;">${highlightCorrections(result.correctedText, result.errors)}</div>
+                    
+                    <div class="explanation-box">
+                        <strong style="color: #333; display: block; margin-bottom: 15px;">📚 Explicación detallada:</strong>
+            `;
+
+            result.errors.forEach((error, index) => {
+                html += `
+                    <div style="color: #666; line-height: 1.6; margin-bottom: 10px;">
+                        <strong>${index + 1}. ${error.type}:</strong><br>
+                        ❌ Incorrecto: "<strong>${error.incorrect}</strong>"<br>
+                        ✅ Correcto: "<strong>${error.correct}</strong>"<br>
+                        💡 ${error.explanation}
+                    </div>
+                `;
+                
+                if (index < result.errors.length - 1) {
+                    html += '<hr style="margin: 15px 0; border: none; border-top: 1px solid #ddd;">';
+                }
+            });
+
+            html += `</div></div>`;
+            resultsContent.innerHTML = html;
+        }
+
+        function highlightErrors(text, errors) {
+            let highlighted = text;
+            const sortedErrors = [...errors].sort((a, b) => b.incorrect.length - a.incorrect.length);
+            
+            sortedErrors.forEach(error => {
+                const escaped = error.incorrect.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const regex = new RegExp(`(${escaped})`, 'gi');
+                highlighted = highlighted.replace(regex, '<span class="error-highlight">$1</span>');
+            });
+            
+            return highlighted;
+        }
+
+        function highlightCorrections(text, errors) {
+            let highlighted = text;
+            const sortedErrors = [...errors].sort((a, b) => b.correct.length - a.correct.length);
+            
+            sortedErrors.forEach(error => {
+                const escaped = error.correct.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const regex = new RegExp(`(${escaped})`, 'gi');
+                highlighted = highlighted.replace(regex, '<span class="correction-highlight">$1</span>');
+            });
+            
+            return highlighted;
+        }
+
+        // Initialize
+        analyzeBtn.disabled = true;
+    </script>
+</body>
+</html>
